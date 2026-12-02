@@ -7,11 +7,11 @@
 | 客户端 | 国内直连 | 国外代理 |
 | --- | --- | --- |
 | Surge（原样保留） | [cn_merged.txt](cn_merged.txt) | [GL_merged.txt](GL_merged.txt) |
-| v2rayN（GUI 导入） | [v2rayn_import_rules.json](v2rayn_import_rules.json) | [v2rayn_gl_proxy.json](v2rayn_gl_proxy.json) |
-| Mihomo（classical / text） | [mihomo_cn.list](mihomo_cn.list) | [mihomo_gl.list](mihomo_gl.list) |
-| sing-box（source JSON） | [sing-box_cn.json](sing-box_cn.json) | [sing-box_gl.json](sing-box_gl.json) |
+| v2rayN（GUI 导入） | [v2rayn_CN.json](v2rayn_CN.json) | [v2rayn_GL.json](v2rayn_GL.json) |
+| Mihomo（classical / text） | [mihomo_CN.list](mihomo_CN.list) | [mihomo_GL.list](mihomo_GL.list) |
+| sing-box（source JSON） | [sing-box_CN.json](sing-box_CN.json) | [sing-box_GL.json](sing-box_GL.json) |
 
-v2rayN 在路由规则设置里分别导入这两份 JSON；国内文件的 `outboundTag` 是 `direct`，国外是 `proxy`。旧的 `v2rayn_cn_direct.json` 是 Xray 原生路由片段，不再生成；原 v2rayN 国内导入地址保持不变。
+v2rayN 在路由规则设置里分别导入这两份 JSON；国内文件的 `outboundTag` 是 `direct`，国外是 `proxy`。客户端规则集的 Raw URL 区分大小写，已有远程引用请换成上表的新文件名。
 
 ### Mihomo 远程引用
 
@@ -23,13 +23,13 @@ rule-providers:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/lyuiy/my-surge-rule/main/mihomo_cn.list
+    url: https://raw.githubusercontent.com/lyuiy/my-surge-rule/main/mihomo_CN.list
     interval: 86400
   my-gl:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/lyuiy/my-surge-rule/main/mihomo_gl.list
+    url: https://raw.githubusercontent.com/lyuiy/my-surge-rule/main/mihomo_GL.list
     interval: 86400
 rules:
   - RULE-SET,my-cn,DIRECT
@@ -44,8 +44,8 @@ rules:
 {
   "route": {
     "rule_set": [
-      {"tag": "my-cn", "type": "remote", "format": "source", "url": "https://raw.githubusercontent.com/lyuiy/my-surge-rule/main/sing-box_cn.json", "update_interval": "1d"},
-      {"tag": "my-gl", "type": "remote", "format": "source", "url": "https://raw.githubusercontent.com/lyuiy/my-surge-rule/main/sing-box_gl.json", "update_interval": "1d"}
+      {"tag": "my-cn", "type": "remote", "format": "source", "url": "https://raw.githubusercontent.com/lyuiy/my-surge-rule/main/sing-box_CN.json", "update_interval": "1d"},
+      {"tag": "my-gl", "type": "remote", "format": "source", "url": "https://raw.githubusercontent.com/lyuiy/my-surge-rule/main/sing-box_GL.json", "update_interval": "1d"}
     ],
     "rules": [
       {"rule_set": "my-cn", "action": "route", "outbound": "direct"},

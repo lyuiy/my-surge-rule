@@ -15,8 +15,8 @@ DOMAIN_FIELDS = {
 }
 IP_TYPES = {"IP-CIDR", "IP-CIDR6"}
 SOURCES = {
-    "cn": ("cn_merged.txt", "v2rayn_import_rules.json", "direct", "大陆"),
-    "gl": ("GL_merged.txt", "v2rayn_gl_proxy.json", "proxy", "国外"),
+    "cn": ("cn_merged.txt", "direct", "大陆"),
+    "gl": ("GL_merged.txt", "proxy", "国外"),
 }
 
 
@@ -44,7 +44,8 @@ def parse_rules(source):
 
 
 def export(region, directory):
-    source, v2rayn_name, outbound, label = SOURCES[region]
+    source, outbound, label = SOURCES[region]
+    suffix = region.upper()
     mihomo = set()
     domains, ips = set(), set()
     headless = defaultdict(set)
@@ -87,9 +88,9 @@ def export(region, directory):
     # in one entry would require both to match and change the Surge semantics.
     singbox = {"version": 2, "rules": [{field: sorted(values)} for field, values in sorted(headless.items())]}
 
-    (directory / v2rayn_name).write_text(json.dumps(v2rayn, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
-    (directory / f"mihomo_{region}.list").write_text("\n".join(sorted(mihomo)) + "\n", encoding="utf-8", newline="\n")
-    (directory / f"sing-box_{region}.json").write_text(json.dumps(singbox, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (directory / f"v2rayn_{suffix}.json").write_text(json.dumps(v2rayn, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+    (directory / f"mihomo_{suffix}.list").write_text("\n".join(sorted(mihomo)) + "\n", encoding="utf-8", newline="\n")
+    (directory / f"sing-box_{suffix}.json").write_text(json.dumps(singbox, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     print(f"{source}: {len(domains)} domain rules, {len(ips)} networks, {len(mihomo)} Mihomo rules")
     for client, counts in sorted(skipped.items()):

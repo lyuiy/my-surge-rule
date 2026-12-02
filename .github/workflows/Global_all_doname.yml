@@ -80,7 +80,7 @@ jobs:
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions"
-          git add GL_merged.txt v2rayn_gl_proxy.json mihomo_gl.list sing-box_gl.json
+          git add GL_merged.txt v2rayn_GL.json mihomo_GL.list sing-box_GL.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else

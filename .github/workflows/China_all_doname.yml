@@ -93,7 +93,7 @@ jobs:
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions"
 
-          git add cn_merged.txt v2rayn_import_rules.json mihomo_cn.list sing-box_cn.json
+          git add cn_merged.txt v2rayn_CN.json mihomo_CN.list sing-box_CN.json
 
           if git diff --cached --quiet; then
             echo "No changes to commit."

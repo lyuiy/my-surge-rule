@@ -38,8 +38,8 @@ class ExportRulesTest(unittest.TestCase):
             def read(name):
                 return (directory / name).read_text(encoding="utf-8")
 
-            direct = json.loads(read("v2rayn_import_rules.json"))
-            proxy = json.loads(read("v2rayn_gl_proxy.json"))
+            direct = json.loads(read("v2rayn_CN.json"))
+            proxy = json.loads(read("v2rayn_GL.json"))
             self.assertEqual([rule["outboundTag"] for rule in direct], ["direct", "direct"])
             self.assertEqual([rule["outboundTag"] for rule in proxy], ["proxy", "proxy"])
             self.assertEqual(direct[0]["domain"], ["domain:example.cn", "full:example.cn", "keyword:example"])
@@ -47,14 +47,14 @@ class ExportRulesTest(unittest.TestCase):
             self.assertEqual(proxy[0]["domain"], ["full:example.net"])
             self.assertEqual(proxy[1]["ip"], ["203.0.113.0/24"])
 
-            self.assertEqual(read("mihomo_cn.list").count("DOMAIN,example.cn\n"), 1)
-            self.assertIn("IP-ASN,64500,no-resolve\n", read("mihomo_cn.list"))
-            self.assertIn("IP-CIDR,192.0.2.0/24,no-resolve\n", read("mihomo_cn.list"))
-            self.assertIn("PROCESS-NAME,com.example.app\n", read("mihomo_cn.list"))
-            self.assertNotIn("USER-AGENT", read("mihomo_cn.list"))
-            self.assertEqual(read("mihomo_gl.list"), gl)
+            self.assertEqual(read("mihomo_CN.list").count("DOMAIN,example.cn\n"), 1)
+            self.assertIn("IP-ASN,64500,no-resolve\n", read("mihomo_CN.list"))
+            self.assertIn("IP-CIDR,192.0.2.0/24,no-resolve\n", read("mihomo_CN.list"))
+            self.assertIn("PROCESS-NAME,com.example.app\n", read("mihomo_CN.list"))
+            self.assertNotIn("USER-AGENT", read("mihomo_CN.list"))
+            self.assertEqual(read("mihomo_GL.list"), gl)
 
-            self.assertEqual(json.loads(read("sing-box_cn.json")), {
+            self.assertEqual(json.loads(read("sing-box_CN.json")), {
                 "version": 2,
                 "rules": [
                     {"domain": ["example.cn"]},
@@ -65,7 +65,7 @@ class ExportRulesTest(unittest.TestCase):
                     {"process_name": ["com.example.app"]},
                 ],
             })
-            self.assertEqual(json.loads(read("sing-box_gl.json"))["rules"], [
+            self.assertEqual(json.loads(read("sing-box_GL.json"))["rules"], [
                 {"domain": ["example.net"]}, {"ip_cidr": ["203.0.113.0/24"]},
             ])
             self.assertEqual(read("cn_merged.txt"), cn)
@@ -75,7 +75,7 @@ class ExportRulesTest(unittest.TestCase):
         files = {}
         with rules_directory(files) as directory:
             source = directory / "cn_merged.txt"
-            output = directory / "mihomo_cn.list"
+            output = directory / "mihomo_CN.list"
             output.write_text("existing", encoding="utf-8")
             for rules in ("# No rules\n", "IP-CIDR,invalid\n", "404: Not Found\n"):
                 with self.subTest(rules=rules):
