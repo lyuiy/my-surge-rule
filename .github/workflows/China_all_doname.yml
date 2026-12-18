@@ -26,64 +26,108 @@ jobs:
 
       - name: Download and Merge Surge Rules
         run: |
-          rm -f temp.txt cn_merged.txt
+          set -euo pipefail
 
-          # 1. China_All
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Surge/China/China_All.list" >> temp.txt
+          base_url="https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
+          sources=(
+            # Mainland China and existing app rules
+            China/China_All.list
+            BiliBili/BiliBili.list
+            Alibaba/Alibaba_All_No_Resolve.list
+            DouYin/DouYin.list
+            AliPay/AliPay.list
+            JingDong/JingDong.list
+            MeiTuan/MeiTuan.list
+            XianYu/XianYu.list
+            WeChat/WeChat.list
+            ChinaIPs/ChinaIPs.list
+            ChinaIPsBGP/ChinaIPsBGP.list
 
-          # 2. BiliBili
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/BiliBili/BiliBili.list" >> temp.txt
+            # Social, forums, and communities
+            XiaoHongShu/XiaoHongShu.list
+            Weibo/Weibo.list
+            Zhihu/Zhihu.list
+            BaiDuTieBa/BaiDuTieBa.list
+            DouBan/DouBan.list
+            Hupu/Hupu.list
+            NGA/NGA.list
+            Coolapk/Coolapk.list
+            CSDN/CSDN.list
+            JueJin/JueJin.list
 
-          # 3. Alibaba
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Surge/Alibaba/Alibaba_All_No_Resolve.list" >> temp.txt
+            # Video, live streaming, and audio
+            KuaiShou/KuaiShou.list
+            TencentVideo/TencentVideo.list
+            iQIYI/iQIYI.list
+            Youku/Youku.list
+            Migu/Migu.list
+            HunanTV/HunanTV.list
+            CCTV/CCTV.list
+            Douyu/Douyu.list
+            HuYa/HuYa.list
+            NetEaseMusic/NetEaseMusic.list
+            KugouKuwo/KugouKuwo.list
+            Himalaya/Himalaya.list
 
-          # 4. Douyin
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Surge/DouYin/DouYin.list" >> temp.txt
+            # Shopping, food delivery, and logistics
+            Pinduoduo/Pinduoduo.list
+            VipShop/VipShop.list
+            SMZDM/SMZDM.list
+            Eleme/Eleme.list
+            HeMa/HeMa.list
+            CaiNiao/CaiNiao.list
+            SFExpress/SFExpress.list
 
-          # 5. AliPay
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Surge/AliPay/AliPay.list" >> temp.txt
+            # Maps, transport, and travel
+            GaoDe/GaoDe.list
+            DiDi/DiDi.list
+            12306/12306.list
+            XieCheng/XieCheng.list
+            FeiZhu/FeiZhu.list
 
-          # 6. JingDong
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/JingDong/JingDong.list" >> temp.txt
+            # Platforms, productivity, and phone vendors
+            Tencent/Tencent_All.list
+            ByteDance/ByteDance.list
+            Baidu/Baidu.list
+            NetEase/NetEase.list
+            Sohu/Sohu.list
+            DingTalk/DingTalk.list
+            Kingsoft/Kingsoft.list
+            Huawei/Huawei.list
+            XiaoMi/XiaoMi.list
+            OPPO/OPPO.list
+            Vivo/Vivo.list
+            OnePlus/OnePlus.list
 
-          # 7. MeiTuan
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/MeiTuan/MeiTuan.list" >> temp.txt
+            # Finance, carriers, and games
+            UnionPay/UnionPay.list
+            CMB/CMB.list
+            ICBC/ICBC.list
+            BOC/BOC.list
+            CCB/CCB.list
+            ChinaMobile/ChinaMobile.list
+            ChinaTelecom/ChinaTelecom.list
+            ChinaUnicom/ChinaUnicom.list
+            TapTap/TapTap.list
+            HoYoverse/HoYoverse.list
+          )
 
-          # 8. XianYu
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/XianYu/XianYu.list" >> temp.txt
+          : > temp.txt
+          for source in "${sources[@]}"; do
+            curl --fail --silent --show-error --location --retry 3 \
+              --connect-timeout 15 --max-time 120 "$base_url/$source" >> temp.txt
+            # Keep each source separated even when it has no final newline.
+            printf '\n' >> temp.txt
+          done
 
-          # 9. WeChat
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/WeChat/WeChat.list" >> temp.txt
-
-          # 10. ChinaIPs
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Surge/ChinaIPs/ChinaIPs.list" >> temp.txt
-
-          # 11. ChinaIPsBGP
-          curl -sL --retry 3 "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Surge/ChinaIPsBGP/ChinaIPsBGP.list" >> temp.txt
-
-          # 生成 Surge 可用规则 cn_merged.txt
-          # 处理逻辑：
-          # - 删除 Windows 换行符
-          # - 修复极少数情况下 no-resolveIP-CIDR 被拼接的问题
-          # - 删除注释和空行
-          # - 去掉策略字段 DIRECT / REJECT / PROXY
-          # - 去重排序
+          # Normalize and deduplicate the Surge rules, keeping IP rules for export.
           sed 's/\r$//' temp.txt \
-            | sed 's/no-resolveIP-CIDR/no-resolve\nIP-CIDR/g' \
-            | sed 's/no-resolveIP-CIDR6/no-resolve\nIP-CIDR6/g' \
             | grep -v '^[[:space:]]*#' \
             | grep -v '^[[:space:]]*$' \
-            | sed 's/,DIRECT//g' \
-            | sed 's/,REJECT//g' \
-            | sed 's/,PROXY//g' \
-            | sort -u > cn_merged.txt || true
+            | sed -e 's/,DIRECT//g' -e 's/,REJECT//g' -e 's/,PROXY//g' \
+            | sort -u > cn_merged.txt
 
-          echo "Surge 规则生成完成：cn_merged.txt"
-          echo "总规则数量："
           wc -l cn_merged.txt
-
-          echo "IP-CIDR 规则数量："
-          grep -E '^IP-CIDR,|^IP-CIDR6,' cn_merged.txt | wc -l || true
 
       - name: Export v2rayN, Mihomo, and sing-box rules
         run: python3 scripts/export_rules.py cn
