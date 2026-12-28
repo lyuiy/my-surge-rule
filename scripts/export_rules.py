@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from ipaddress import ip_network
 import json
 from pathlib import Path
+import re
 
 
 DOMAIN_FIELDS = {
@@ -51,6 +52,10 @@ def export(region, directory):
     headless = defaultdict(set)
     skipped = defaultdict(Counter)
     for kind, payload in parse_rules(directory / source):
+        if kind == "DOMAIN-WILDCARD":
+            kind = "DOMAIN-REGEX"
+            pattern = re.escape(payload).replace(r"\*", ".*").replace(r"\?", ".")
+            payload = f"^{pattern}$"
         if kind in DOMAIN_FIELDS:
             xray_prefix, singbox_field = DOMAIN_FIELDS[kind]
             domains.add(f"{xray_prefix}:{payload}")

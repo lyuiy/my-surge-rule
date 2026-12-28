@@ -28,106 +28,23 @@ jobs:
         run: |
           set -euo pipefail
 
-          base_url="https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
+          base_url="https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/List"
           sources=(
-            # Mainland China and existing app rules
-            China/China_All.list
-            BiliBili/BiliBili.list
-            Alibaba/Alibaba_All_No_Resolve.list
-            DouYin/DouYin.list
-            AliPay/AliPay.list
-            JingDong/JingDong.list
-            MeiTuan/MeiTuan.list
-            XianYu/XianYu.list
-            WeChat/WeChat.list
-            ChinaIPs/ChinaIPs.list
-            ChinaIPsBGP/ChinaIPsBGP.list
-
-            # Social, forums, and communities
-            XiaoHongShu/XiaoHongShu.list
-            Weibo/Weibo.list
-            Zhihu/Zhihu.list
-            BaiDuTieBa/BaiDuTieBa.list
-            DouBan/DouBan.list
-            Hupu/Hupu.list
-            NGA/NGA.list
-            Coolapk/Coolapk.list
-            CSDN/CSDN.list
-            JueJin/JueJin.list
-
-            # Video, live streaming, and audio
-            KuaiShou/KuaiShou.list
-            TencentVideo/TencentVideo.list
-            iQIYI/iQIYI.list
-            Youku/Youku.list
-            Migu/Migu.list
-            HunanTV/HunanTV.list
-            CCTV/CCTV.list
-            Douyu/Douyu.list
-            HuYa/HuYa.list
-            NetEaseMusic/NetEaseMusic.list
-            KugouKuwo/KugouKuwo.list
-            Himalaya/Himalaya.list
-
-            # Shopping, food delivery, and logistics
-            Pinduoduo/Pinduoduo.list
-            VipShop/VipShop.list
-            SMZDM/SMZDM.list
-            Eleme/Eleme.list
-            HeMa/HeMa.list
-            CaiNiao/CaiNiao.list
-            SFExpress/SFExpress.list
-
-            # Maps, transport, and travel
-            GaoDe/GaoDe.list
-            DiDi/DiDi.list
-            12306/12306.list
-            XieCheng/XieCheng.list
-            FeiZhu/FeiZhu.list
-
-            # Platforms, productivity, and phone vendors
-            Tencent/Tencent_All.list
-            ByteDance/ByteDance.list
-            Baidu/Baidu.list
-            NetEase/NetEase.list
-            Sohu/Sohu.list
-            DingTalk/DingTalk.list
-            Kingsoft/Kingsoft.list
-            Huawei/Huawei.list
-            XiaoMi/XiaoMi.list
-            OPPO/OPPO.list
-            Vivo/Vivo.list
-            OnePlus/OnePlus.list
-
-            # Finance, carriers, and games
-            UnionPay/UnionPay.list
-            CMB/CMB.list
-            ICBC/ICBC.list
-            BOC/BOC.list
-            CCB/CCB.list
-            ChinaMobile/ChinaMobile.list
-            ChinaTelecom/ChinaTelecom.list
-            ChinaUnicom/ChinaUnicom.list
-            TapTap/TapTap.list
-            HoYoverse/HoYoverse.list
+            non_ip/domestic.conf
+            non_ip/neteasemusic.conf
+            ip/domestic.conf
+            ip/neteasemusic.conf
+            ip/china_ip.conf
+            ip/china_ip_ipv6.conf
           )
 
-          : > temp.txt
           for source in "${sources[@]}"; do
+            mkdir -p "${source%/*}"
             curl --fail --silent --show-error --location --retry 3 \
-              --connect-timeout 15 --max-time 120 "$base_url/$source" >> temp.txt
-            # Keep each source separated even when it has no final newline.
-            printf '\n' >> temp.txt
+              --connect-timeout 15 --max-time 120 "$base_url/$source" -o "$source"
           done
 
-          # Normalize and deduplicate the Surge rules, keeping IP rules for export.
-          sed 's/\r$//' temp.txt \
-            | grep -v '^[[:space:]]*#' \
-            | grep -v '^[[:space:]]*$' \
-            | sed -e 's/,DIRECT//g' -e 's/,REJECT//g' -e 's/,PROXY//g' \
-            | sort -u > cn_merged.txt
-
-          wc -l cn_merged.txt
+          python3 scripts/merge_sukka_rules.py cn_merged.txt "${sources[@]}"
 
       - name: Export v2rayN, Mihomo, and sing-box rules
         run: python3 scripts/export_rules.py cn

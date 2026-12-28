@@ -26,80 +26,24 @@ jobs:
         run: |
           set -euo pipefail
 
-          base_url="https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
+          base_url="https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/List"
           sources=(
-            # Global baseline and existing audio rules
-            Global/Global_All.list
-            Spotify/Spotify.list
-
-            # Social and messaging
-            Telegram/Telegram.list
-            Discord/Discord.list
-            Twitter/Twitter.list
-            Facebook/Facebook.list
-            Instagram/Instagram.list
-            Threads/Threads.list
-            Whatsapp/Whatsapp.list
-            Line/Line.list
-            KakaoTalk/KakaoTalk.list
-            LinkedIn/LinkedIn.list
-            Pinterest/Pinterest.list
-            Tumblr/Tumblr.list
-
-            # Video, live streaming, and audio
-            YouTube/YouTube.list
-            YouTubeMusic/YouTubeMusic.list
-            TikTok/TikTok.list
-            Netflix/Netflix.list
-            Disney/Disney.list
-            AmazonPrimeVideo/AmazonPrimeVideo.list
-            HBO/HBO.list
-            Hulu/Hulu.list
-            ParamountPlus/ParamountPlus.list
-            Peacock/Peacock.list
-            DAZN/DAZN.list
-            Twitch/Twitch.list
-            SoundCloud/SoundCloud.list
-            TIDAL/TIDAL.list
-            Bahamut/Bahamut.list
-            myTVSUPER/myTVSUPER.list
-
-            # Forums, Q&A, and reference
-            Reddit/Reddit.list
-            4chan/4chan.list
-            Hkgolden/Hkgolden.list
-            Stackexchange/Stackexchange.list
-            Wikipedia/Wikipedia.list
-
-            # Search, development, productivity, and AI
-            Google/Google.list
-            GitHub/GitHub.list
-            GitLab/GitLab.list
-            Docker/Docker.list
-            Npmjs/Npmjs.list
-            Notion/Notion.list
-            OpenAI/OpenAI.list
-            Claude/Claude.list
-            Gemini/Gemini.list
-            Copilot/Copilot.list
+            non_ip/global.conf
+            non_ip/stream.conf
+            non_ip/ai.conf
+            non_ip/telegram.conf
+            ip/stream.conf
+            ip/ai.conf
+            ip/telegram.conf
           )
 
-          : > temp.txt
           for source in "${sources[@]}"; do
+            mkdir -p "${source%/*}"
             curl --fail --silent --show-error --location --retry 3 \
-              --connect-timeout 15 --max-time 120 "$base_url/$source" >> temp.txt
-            # Keep each source separated even when it has no final newline.
-            printf '\n' >> temp.txt
+              --connect-timeout 15 --max-time 120 "$base_url/$source" -o "$source"
           done
 
-          # Normalize and deduplicate the Surge rules, keeping IP rules for export.
-          sed 's/\r$//' temp.txt \
-            | grep -v '^[[:space:]]*#' \
-            | grep -v '^[[:space:]]*$' \
-            | sed -e 's/,DIRECT//g' -e 's/,REJECT//g' -e 's/,PROXY//g' \
-            | sort -u > GL_merged.txt
-
-          wc -l GL_merged.txt
+          python3 scripts/merge_sukka_rules.py GL_merged.txt "${sources[@]}"
 
       - name: Export v2rayN, Mihomo, and sing-box rules
         run: python3 scripts/export_rules.py gl
